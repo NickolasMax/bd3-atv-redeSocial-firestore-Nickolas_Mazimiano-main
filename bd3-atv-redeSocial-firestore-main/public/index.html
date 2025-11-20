@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atividade Rede Social</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div class="header_container">
+        <img src="./images/rede.png" />
+        <h1>ATIVIDADE - REDE SOCIAL</h1>
+    </div>
+
+    <div class="button_post_container">
+        <button id="btn_post">POST</button>
+    </div>
+
+    <div class="posts_container" id="posts"></div>
+
+    <!-- MODAL -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="form_post_container">
+                <h4>FAÇA UM POST</h4>
+                <form id="frm_post">
+                    <input type="text" id="txt_titulo" placeholder="TITULO DO POST">
+                    <br />
+                    <input type="text" id="txt_post" placeholder="TEXTO DO POST">
+                    <br />
+                    <button id="btn_postar">POSTAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        // MODAL
+        let btn = document.getElementById('btn_post');
+        let modal = document.getElementById("myModal");
+        let span = document.getElementsByClassName("close")[0];
+
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            modal.style.display = "block";
+        });
+        span.addEventListener('click', () => modal.style.display = "none");
+
+        
+        document.getElementById("frm_post").addEventListener("submit", function(e){
+            e.preventDefault();
+
+            let titulo = document.getElementById("txt_titulo").value.trim();
+            let mensagem = document.getElementById("txt_post").value.trim();
+
+            if(!titulo || !mensagem){
+                alert("Preencha tudo!");
+                return;
+            }
+
+            const data = {
+                usuario: "Kaike",
+                titulo,
+                mensagem,
+                dataHora: new Date().toLocaleString(),
+                timestamp: Date.now()
+            };
+
+            
+            socket.emit("sendMessage", data);
+
+            modal.style.display = "none";
+            document.getElementById("frm_post").reset();
+        });
+
+        
+        socket.on("receivedMessage", (msg) => {
+            renderPost(msg);
+        });
+
+       
+        function renderPost(post){
+            const container = document.getElementById("posts");
+            const div = document.createElement("div");
+            div.classList.add("post_item");
+
+            div.innerHTML = `
+                <h3>${post.titulo}</h3>
+                <p>${post.mensagem}</p>
+                <small>${post.dataHora}</small>
+                <hr>
+            `;
+            container.appendChild(div);
+        }
+    </script>
+</body>
+</html>
